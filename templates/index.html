@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}
+Autofab Work - Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <h1>🛠️ Autofab Work</h1>
+
+    <p>
+        Service Job Card Management System
+    </p>
+
+    <div class="actions">
+
+        <a
+            href="{{ url_for('new_job_card') }}"
+            class="btn btn-primary"
+        >
+            ➕ New Job Card
+        </a>
+
+        <a
+            href="{{ url_for('vehicle_search') }}"
+            class="btn btn-dark"
+        >
+            🔍 Search Vehicle
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>🔍 Search Job Cards</h2>
+
+    <form method="GET" action="{{ url_for('index') }}">
+
+        <div class="grid">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="Vehicle Number / Customer / Mobile / Job No"
+            >
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+            >
+                Search
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<div class="card">
+
+    <h2>📋 Job Card History</h2>
+
+    {% if jobs %}
+
+    <table>
+
+        <thead>
+
+        <tr>
+
+            <th>Job No</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Vehicle</th>
+            <th>Service</th>
+            <th>Next Service</th>
+            <th>Total</th>
+            <th>Action</th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for job in jobs %}
+
+        <tr>
+
+            <td>
+                {{ job["job_no"] }}
+            </td>
+
+            <td>
+                {{ job["job_date"] }}
+            </td>
+
+            <td>
+                {{ job["customer_name"] }}
+            </td>
+
+            <td>
+                <strong>
+                    {{ job["vehicle_number"] }}
+                </strong>
+            </td>
+
+            <td>
+                {{ job["service_type"] }}
+            </td>
+
+            <td>
+                {{ job["next_service_date"] }}
+            </td>
+
+            <td>
+                ₹{{ "%.2f"|format(job["grand_total"]) }}
+            </td>
+
+            <td>
+
+                <a
+                    href="{{ url_for('view_job', job_id=job['id']) }}"
+                    class="btn btn-primary"
+                >
+                    View
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <p>
+        No job cards found.
+    </p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

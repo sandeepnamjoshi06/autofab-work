@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ job["job_no"] }}
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:10px;
+    ">
+
+        <div>
+
+            <h1>
+                🛠️ {{ job["job_no"] }}
+            </h1>
+
+            <p>
+                {{ job["customer_name"] }}
+                |
+                {{ job["vehicle_number"] }}
+            </p>
+
+        </div>
+
+
+        <div class="actions">
+
+            <a
+                href="{{ url_for('job_card_pdf', job_id=job['id']) }}"
+                class="btn btn-danger"
+            >
+                📄 Save / Download PDF
+            </a>
+
+
+            <a
+                href="{{ url_for('whatsapp', job_id=job['id']) }}"
+                class="btn btn-whatsapp"
+            >
+                📲 WhatsApp
+            </a>
+
+
+            <a
+                href="{{ url_for('vehicle_search', vehicle_number=job['vehicle_number']) }}"
+                class="btn btn-dark"
+            >
+                🔍 Vehicle History
+            </a>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('delete_job', job_id=job['id']) }}"
+                onsubmit="return confirm('Delete this job card?');"
+            >
+
+                <button
+                    class="btn btn-danger"
+                    type="submit"
+                >
+                    🗑 Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CUSTOMER -->
+
+<div class="card">
+
+    <div class="section-title">
+        CUSTOMER & VEHICLE
+    </div>
+
+    <div class="grid">
+
+        <div>
+            <strong>Customer Name</strong>
+            <p>{{ job["customer_name"] }}</p>
+        </div>
+
+        <div>
+            <strong>Vehicle Number</strong>
+            <p>{{ job["vehicle_number"] }}</p>
+        </div>
+
+        <div>
+            <strong>Mobile</strong>
+            <p>{{ job["mobile_number"] }}</p>
+        </div>
+
+        <div>
+            <strong>Make / Model</strong>
+            <p>{{ job["make_model"] }}</p>
+        </div>
+
+        <div>
+            <strong>Kms</strong>
+            <p>{{ job["kms"] }}</p>
+        </div>
+
+        <div>
+            <strong>Chassis Number</strong>
+            <p>{{ job["chassis_no"] }}</p>
+        </div>
+
+        <div>
+            <strong>Engine Number</strong>
+            <p>{{ job["engine_no"] }}</p>
+        </div>
+
+        <div>
+            <strong>Insurance</strong>
+            <p>{{ job["insurance"] }}</p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SERVICE -->
+
+<div class="card">
+
+    <div class="section-title">
+        SERVICE DETAILS
+    </div>
+
+    <div class="grid">
+
+        <div>
+            <strong>Service Type</strong>
+            <p>{{ job["service_type"] }}</p>
+        </div>
+
+        <div>
+            <strong>Job Date</strong>
+            <p>{{ job["job_date"] }}</p>
+        </div>
+
+        <div>
+            <strong>Last Service</strong>
+            <p>{{ job["last_service_date"] }}</p>
+        </div>
+
+        <div>
+            <strong>Next Service</strong>
+            <p>
+                <strong style="color:green">
+                    {{ job["next_service_date"] }}
+                </strong>
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CHECKPOINTS -->
+
+<div class="card">
+
+    <div class="section-title">
+        CHECK POINTS
+    </div>
+
+    <table>
+
+        <thead>
+
+        <tr>
+
+            <th>Check</th>
+            <th>Point</th>
+            <th>Customer Voice</th>
+            <th>Labour</th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for cp in checkpoints %}
+
+        <tr>
+
+            <td>
+
+                {% if cp["checked"] %}
+
+                    ✅
+
+                {% else %}
+
+                    ⬜
+
+                {% endif %}
+
+            </td>
+
+            <td>
+                {{ cp["checkpoint_name"] }}
+            </td>
+
+            <td>
+                {{ cp["customer_voice"] }}
+            </td>
+
+            <td>
+                {{ cp["labour"] }}
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<!-- CUSTOMER VOICE -->
+
+<div class="card">
+
+    <div class="section-title">
+        CUSTOMER VOICE
+    </div>
+
+    <p>
+        {{ job["customer_voice"] }}
+    </p>
+
+</div>
+
+
+<!-- PARTS -->
+
+<div class="card">
+
+    <div class="section-title">
+        PARTS
+    </div>
+
+    <table>
+
+        <thead>
+
+        <tr>
+
+            <th>Sr.</th>
+            <th>Part Name</th>
+            <th>Part Number</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Total</th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for part in parts %}
+
+        <tr>
+
+            <td>
+                {{ loop.index }}
+            </td>
+
+            <td>
+                {{ part["part_name"] }}
+            </td>
+
+            <td>
+                {{ part["part_number"] }}
+            </td>
+
+            <td>
+                ₹{{ "%.2f"|format(part["unit_price"]) }}
+            </td>
+
+            <td>
+                {{ part["quantity"] }}
+            </td>
+
+            <td>
+                ₹{{ "%.2f"|format(part["total"]) }}
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<!-- TOTAL -->
+
+<div class="card">
+
+    <div class="total-box">
+
+        <p>
+            Parts + Oil + Labour
+        </p>
+
+        <h2>
+            Grand Total:
+            ₹{{ "%.2f"|format(job["grand_total"]) }}
+        </h2>
+
+        <p>
+            Oil Charges:
+            ₹{{ "%.2f"|format(job["oil_charges"]) }}
+        </p>
+
+        <p>
+            Labour Charges:
+            ₹{{ "%.2f"|format(job["labour_charges"]) }}
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- DELIVERY -->
+
+<div class="card">
+
+    <div class="grid">
+
+        <div>
+
+            <strong>
+                Mechanic
+            </strong>
+
+            <p>
+                {{ job["mechanic_name"] }}
+            </p>
+
+        </div>
+
+        <div>
+
+            <strong>
+                Delivery Date
+            </strong>
+
+            <p>
+                {{ job["delivery_date"] }}
+            </p>
+
+        </div>
+
+        <div>
+
+            <strong>
+                Delivery Time
+            </strong>
+
+            <p>
+                {{ job["delivery_time"] }}
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

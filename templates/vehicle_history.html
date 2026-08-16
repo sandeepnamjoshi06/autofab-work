@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}
+Vehicle History
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <h1>
+        🔍 Vehicle Service History
+    </h1>
+
+    <form
+        method="GET"
+        action="{{ url_for('vehicle_search') }}"
+    >
+
+        <div class="grid">
+
+            <input
+                type="text"
+                name="vehicle_number"
+                value="{{ vehicle_number }}"
+                placeholder="Enter Vehicle Number e.g. MP13AB1234"
+                style="text-transform:uppercase"
+                required
+            >
+
+            <button
+                class="btn btn-primary"
+                type="submit"
+            >
+                🔍 Search
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+{% if customer %}
+
+<div class="card">
+
+    <h2>
+        👤 Customer Details
+    </h2>
+
+    <div class="grid">
+
+        <div>
+
+            <strong>
+                Customer Name
+            </strong>
+
+            <p>
+                {{ customer["customer_name"] }}
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <strong>
+                Mobile
+            </strong>
+
+            <p>
+                {{ customer["mobile_number"] }}
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <strong>
+                Vehicle Number
+            </strong>
+
+            <p>
+                <strong>
+                    {{ customer["vehicle_number"] }}
+                </strong>
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <strong>
+                Make / Model
+            </strong>
+
+            <p>
+                {{ customer["make_model"] }}
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>
+        📋 Service History
+    </h2>
+
+    <table>
+
+        <thead>
+
+        <tr>
+
+            <th>
+                Job No
+            </th>
+
+            <th>
+                Date
+            </th>
+
+            <th>
+                Service
+            </th>
+
+            <th>
+                Kms
+            </th>
+
+            <th>
+                Next Service
+            </th>
+
+            <th>
+                Amount
+            </th>
+
+            <th>
+                Action
+            </th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for job in jobs %}
+
+        <tr>
+
+            <td>
+                {{ job["job_no"] }}
+            </td>
+
+            <td>
+                {{ job["job_date"] }}
+            </td>
+
+            <td>
+                {{ job["service_type"] }}
+            </td>
+
+            <td>
+                {{ job["kms"] }}
+            </td>
+
+            <td>
+                {{ job["next_service_date"] }}
+            </td>
+
+            <td>
+                ₹{{ "%.2f"|format(job["grand_total"]) }}
+            </td>
+
+            <td>
+
+                <div class="actions">
+
+                    <a
+                        href="{{ url_for('view_job', job_id=job['id']) }}"
+                        class="btn btn-primary"
+                    >
+                        View
+                    </a>
+
+                    <a
+                        href="{{ url_for('job_card_pdf', job_id=job['id']) }}"
+                        class="btn btn-danger"
+                    >
+                        PDF
+                    </a>
+
+                </div>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% elif vehicle_number %}
+
+<div class="card">
+
+    <h3>
+        ❌ No record found for
+        {{ vehicle_number }}
+    </h3>
+
+    <a
+        href="{{ url_for('new_job_card') }}"
+        class="btn btn-primary"
+    >
+        ➕ Create New Job Card
+    </a>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
